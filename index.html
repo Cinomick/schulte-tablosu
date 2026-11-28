@@ -1,0 +1,776 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<link rel="icon" href="data:," />
+<title>Schulte Tablosu</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#eef2f7;
+    --card:#ffffff;
+    --card2:#f8fafc;
+    --text:#0f172a;
+    --muted:#64748b;
+    --line:#e2e8f0;
+    --accent:#ea580c;
+    --accent-soft:#fff1e6;
+    --good:#0f766e;
+    --good-bg:#ccfbf1;
+    --bad:#dc2626;
+    --bad-bg:#fee2e2;
+    --cell:#ffffff;
+    --cell-shadow:0 2px 0 #e2e8f0, 0 8px 16px rgba(15,23,42,.06);
+    --bar-bg:#e2e8f0;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#0b1220;
+      --card:#111c33;
+      --card2:#0f1a2e;
+      --text:#f1f5f9;
+      --muted:#94a3b8;
+      --line:#1e293b;
+      --accent:#fb923c;
+      --accent-soft:#2a1a0e;
+      --good:#2dd4bf;
+      --good-bg:#134e4a;
+      --bad:#f87171;
+      --bad-bg:#450a0a;
+      --cell:#1e293b;
+      --cell-shadow:0 2px 0 #0f172a, 0 8px 16px rgba(0,0,0,.35);
+      --bar-bg:#1e293b;
+    }
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    font-family:"Nunito", system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+    background:var(--bg);
+    color:var(--text);
+    min-height:100dvh;
+    display:flex;
+    justify-content:center;
+    padding:18px 14px 28px;
+  }
+  button{font-family:inherit; min-height:44px; cursor:pointer}
+  input{font-family:inherit}
+  .wrap{width:100%; max-width:540px; margin:0 auto}
+  header{text-align:center; margin:6px 0 14px}
+  h1{font-size:32px; line-height:1; font-weight:900; letter-spacing:-.02em; margin:0}
+  h1 span{color:var(--accent)}
+  .sub{color:var(--muted); font-weight:700; font-size:15px; margin:8px 0 0; line-height:1.4}
+
+  /* Mod seçimi */
+  .modes{
+    display:grid; grid-template-columns:1fr 1fr; gap:6px;
+    background:var(--card); border:1px solid var(--line); border-radius:999px; padding:5px;
+    margin:0 0 12px;
+  }
+  .modes button{
+    border:none; background:transparent; color:var(--muted);
+    border-radius:999px; font-size:16px; font-weight:900; padding:6px 10px;
+  }
+  .modes button.active{background:var(--accent); color:#fff; box-shadow:0 4px 0 rgba(0,0,0,.12)}
+
+  /* Yarış paneli */
+  .race{
+    background:var(--card); border:1px solid var(--line); border-radius:20px;
+    padding:14px; margin-bottom:12px;
+  }
+  .race[hidden]{display:none}
+  .race h2{margin:0 0 4px; font-size:19px; font-weight:900}
+  .race p{margin:0 0 12px; color:var(--muted); font-weight:700; font-size:14px; line-height:1.45}
+  .code-row{display:flex; gap:8px}
+  .code-row input{
+    flex:1; min-width:0; border:2px solid var(--line); background:var(--card2); color:var(--text);
+    border-radius:12px; padding:10px 12px; font-size:20px; font-weight:900;
+    letter-spacing:.18em; text-transform:uppercase; text-align:center; outline:none;
+  }
+  .code-row input:focus{border-color:var(--accent)}
+  .btn.small{padding:10px 18px; font-size:15px}
+  .btn.ghost{background:var(--accent-soft); color:var(--accent); box-shadow:none; border:none}
+  .btn.wide{width:100%; margin-top:10px}
+  .room[hidden]{display:none}
+  .room-code{
+    text-align:center; background:var(--accent-soft); border-radius:14px; padding:10px;
+    margin-bottom:10px;
+  }
+  .room-code label{display:block; font-size:11px; letter-spacing:.1em; text-transform:uppercase; color:var(--muted); font-weight:800}
+  .room-code b{display:block; font-size:38px; letter-spacing:.22em; font-weight:900; color:var(--accent); line-height:1.15}
+  .sync-note{
+    text-align:center; font-weight:800; font-size:14px; color:var(--muted); margin:10px 0 0; line-height:1.45;
+  }
+  .sync-note[hidden]{display:none}
+  .sync-note b{color:var(--accent); font-size:17px}
+
+  .hud{
+    display:grid; grid-template-columns:1fr 1fr 1fr; gap:10px; margin:16px 0 10px;
+  }
+  .stat{
+    background:var(--card); border:1px solid var(--line); border-radius:16px;
+    padding:10px 8px; text-align:center;
+  }
+  .stat label{display:block; font-size:11px; letter-spacing:.08em; text-transform:uppercase; color:var(--muted); font-weight:800}
+  .stat b{display:block; font-size:26px; line-height:1.1; font-weight:900; margin-top:2px; font-variant-numeric:tabular-nums}
+  .stat.next b{color:var(--accent); font-size:32px}
+  .stat.time.danger b{color:var(--bad)}
+  .barwrap{background:var(--bar-bg); height:10px; border-radius:999px; overflow:hidden; margin:6px 0 14px}
+  .bar{height:100%; width:100%; background:var(--accent); border-radius:999px; transition:width .1s linear, background .2s}
+  .bar.low{background:var(--bad)}
+  .board-card{
+    background:var(--card); border:1px solid var(--line); border-radius:20px; padding:12px;
+  }
+  .banner{
+    text-align:center; padding:14px 10px 16px; margin-bottom:12px;
+    background:var(--card2); border:1px solid var(--line); border-radius:14px;
+    display:flex; flex-direction:column; align-items:center; gap:8px;
+  }
+  .banner[hidden]{display:none}
+  .banner .big{font-size:24px; font-weight:900; line-height:1.1}
+  .banner .big.count{font-size:64px; color:var(--accent); line-height:1}
+  .banner p{margin:0; color:var(--muted); font-weight:700; line-height:1.45; max-width:380px; font-size:14px}
+  .banner .score{font-size:14px; background:var(--card); border:1px solid var(--line); padding:7px 12px; border-radius:999px; font-weight:800}
+  .cell.preview{opacity:.35; cursor:default}
+  .grid{
+    display:grid; grid-template-columns:repeat(5,1fr); gap:8px;
+  }
+  .cell{
+    aspect-ratio:1; border:1px solid var(--line); background:var(--cell);
+    border-radius:14px; box-shadow:var(--cell-shadow);
+    font-size:clamp(20px,6vw,28px); font-weight:900; color:var(--text);
+    display:flex; align-items:center; justify-content:center;
+    padding:0; user-select:none; -webkit-tap-highlight-color:transparent;
+    transition:transform .08s, background .15s, color .15s, opacity .2s;
+  }
+  .cell:active{transform:scale(.96)}
+  /* Bulunan sayı kalıcı olarak değişmez, sadece seçildiğini anlaman için kısaca yanıp söner */
+  .cell.found{
+    background:var(--cell); color:var(--text); border-color:var(--line); box-shadow:var(--cell-shadow); opacity:1; transform:none;
+  }
+  .cell.blink{
+    background:var(--accent); color:#fff; border-color:var(--accent);
+    animation:blinkFlash .6s ease-in-out;
+  }
+  @keyframes blinkFlash{
+    0%,100%{background:var(--cell); color:var(--text); border-color:var(--line)}
+    25%,75%{background:var(--accent); color:#fff; border-color:var(--accent)}
+    50%{background:var(--cell); color:var(--text); border-color:var(--line)}
+  }
+  .cell.wrong{animation:shake .28s; background:var(--bad-bg); color:var(--bad)}
+  @keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
+  @media (prefers-reduced-motion: reduce){ .cell.wrong{animation:none} .cell.blink{animation:none} .cell{transition:none} }
+  .overlay{display:none}
+  .btn{
+    background:var(--accent); color:#fff; border:none; border-radius:999px;
+    padding:12px 26px; font-size:17px; font-weight:900; box-shadow:0 6px 0 rgba(0,0,0,.12);
+  }
+  .btn:active{transform:translateY(2px); box-shadow:0 3px 0 rgba(0,0,0,.12)}
+  .btn.secondary{background:var(--card); color:var(--text); border:1px solid var(--line); box-shadow:none}
+  .btn:disabled{opacity:.55; cursor:default}
+  .controls{display:flex; gap:10px; margin-top:14px}
+  .controls .btn{flex:1}
+  .hint{text-align:center; color:var(--muted); font-size:13px; font-weight:700; margin-top:14px; line-height:1.5}
+  .best{text-align:center; margin-top:8px; font-size:13px; font-weight:800; color:var(--muted)}
+  .best strong{color:var(--text)}
+
+  /* Karşılaştırma kutusu */
+  .compare{
+    background:var(--card); border:1px solid var(--line); border-radius:20px;
+    padding:14px; margin-top:14px;
+  }
+  .compare[hidden]{display:none}
+  .compare h2{margin:0 0 8px; font-size:19px; font-weight:900}
+  .myresult{
+    background:var(--card2); border:1px solid var(--line); border-radius:12px;
+    padding:10px 12px; font-weight:800; font-size:15px; line-height:1.5; margin-bottom:10px;
+  }
+  .vs-row{display:flex; gap:8px; align-items:stretch}
+  .vs-row input{
+    flex:1; min-width:0; border:2px solid var(--line); background:var(--card2); color:var(--text);
+    border-radius:12px; padding:10px; font-size:16px; font-weight:800; outline:none; text-align:center;
+  }
+  .vs-row input:focus{border-color:var(--accent)}
+  .verdict{
+    margin-top:12px; text-align:center; font-size:19px; font-weight:900; line-height:1.35;
+    background:var(--accent-soft); border-radius:12px; padding:12px;
+  }
+  .verdict[hidden]{display:none}
+  .copied{text-align:center; color:var(--good); font-weight:800; font-size:13px; margin-top:8px}
+  .copied[hidden]{display:none}
+  @media (max-width:380px){ h1{font-size:28px} .grid{gap:6px} .board-card{padding:8px} .room-code b{font-size:32px} }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>Schulte <span>Tablosu</span></h1>
+    <p class="sub">1 den 25 e kadar sayıları sırayla bul<br>25 saniyen var gözünü ortada tut çevrene bak</p>
+  </header>
+
+  <div class="modes" role="tablist" aria-label="Oyun modu">
+    <button type="button" id="modeSolo" class="active">Tek Kişilik</button>
+    <button type="button" id="modeRace">🏁 Yarış</button>
+  </div>
+
+  <section class="race" id="racePanel" hidden>
+    <h2>Arkadaşınla yarış</h2>
+    <p>Bu sayfanın linkini arkadaşına gönderin ikiniz de aynı oda kodunu girin kod neyse tablo da o olur ikinizde de birebir aynı çıkar</p>
+    <div class="code-row">
+      <input id="codeInput" type="text" maxlength="6" placeholder="ODA KODU" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="Oda kodu" />
+      <button class="btn small" id="joinBtn" type="button">Gir</button>
+    </div>
+    <button class="btn ghost wide" id="genBtn" type="button">🎲 Yeni kod oluştur</button>
+    <div class="room" id="roomBox" hidden>
+      <div class="room-code">
+        <label>Oda kodunuz</label>
+        <b id="roomCodeVal">––––</b>
+      </div>
+      <p>Herkes kodu girip bu ekranda beklesin sonra aşağıdaki düğmeye basın oyun telefonların saatine göre bir sonraki yarım dakikada herkes için aynı anda başlar</p>
+      <button class="btn wide" id="syncBtn" type="button" style="margin-top:0">⏱ Aynı Anda Başlat</button>
+      <p class="sync-note" id="syncNote" hidden></p>
+    </div>
+  </section>
+
+  <div class="hud">
+    <div class="stat time" id="timeBox">
+      <label>Süre</label>
+      <b id="timeVal">25.0</b>
+    </div>
+    <div class="stat next">
+      <label>Sıradaki</label>
+      <b id="nextVal">—</b>
+    </div>
+    <div class="stat">
+      <label>Bulunan</label>
+      <b id="foundVal">0 / 25</b>
+    </div>
+  </div>
+
+  <div class="barwrap"><div class="bar" id="bar"></div></div>
+
+  <div class="board-card">
+    <div class="banner" id="overlay">
+      <div class="big" id="ovTitle">Hazır mısın</div>
+      <p id="ovText">Başla ya basınca sayılar karışık dizilir ve süre başlar</p>
+      <div class="score" id="ovScore" hidden></div>
+      <button class="btn" id="startBtn">▶ Başla</button>
+    </div>
+    <div class="grid" id="grid" aria-label="Schulte tablosu"></div>
+  </div>
+
+  <div class="controls">
+    <button class="btn" id="restartBtn">↻ Yeniden Başla</button>
+  </div>
+
+  <section class="compare" id="compareBox" hidden>
+    <h2>Sonuçları karşılaştır</h2>
+    <div class="myresult" id="myResult"></div>
+    <button class="btn secondary wide" id="copyBtn" type="button" style="margin-top:0">📋 Sonucumu kopyala</button>
+    <p class="copied" id="copiedNote" hidden>Kopyalandı arkadaşına gönder</p>
+    <p style="color:var(--muted); font-weight:700; font-size:14px; line-height:1.45; margin:14px 0 8px">Arkadaşının sonucunu yaz kimin kazandığını görelim</p>
+    <div class="vs-row">
+      <input id="friendFound" type="number" min="0" max="25" inputmode="numeric" placeholder="Bulduğu sayı" aria-label="Arkadaşının bulduğu sayı" />
+      <input id="friendTime" type="number" min="0" max="25" step="0.1" inputmode="decimal" placeholder="Süresi (sn)" aria-label="Arkadaşının süresi saniye" />
+    </div>
+    <button class="btn wide" id="vsBtn" type="button">Karşılaştır</button>
+    <div class="verdict" id="verdict" hidden></div>
+  </section>
+
+  <p class="best" id="bestLine" hidden>Bu oturumdaki en iyin <strong id="bestVal"></strong></p>
+  <p class="hint" id="hintSolo">Doğru sayıya dokununca sadece kısaca yanıp söner sonra yine aynı görünür hangisini bulduğunu aklında tutman gerekir<br>Yanlışa dokunursan sallanır her başlangıçta sayıların yeri değişir</p>
+  <p class="hint" id="hintRace" hidden>Yarışta tablo oda kodundan üretilir aynı kodu giren herkeste aynı tablo çıkar<br>Doğru sayıya dokununca kısaca yanıp söner sonra yine aynı görünür</p>
+</div>
+
+<script>
+(function(){
+  var grid = document.getElementById('grid');
+  var timeVal = document.getElementById('timeVal');
+  var nextVal = document.getElementById('nextVal');
+  var foundVal = document.getElementById('foundVal');
+  var timeBox = document.getElementById('timeBox');
+  var bar = document.getElementById('bar');
+  var overlay = document.getElementById('overlay');
+  var ovTitle = document.getElementById('ovTitle');
+  var ovText = document.getElementById('ovText');
+  var ovScore = document.getElementById('ovScore');
+  var startBtn = document.getElementById('startBtn');
+  var restartBtn = document.getElementById('restartBtn');
+  var bestLine = document.getElementById('bestLine');
+  var bestVal = document.getElementById('bestVal');
+  var modeSoloBtn = document.getElementById('modeSolo');
+  var modeRaceBtn = document.getElementById('modeRace');
+  var racePanel = document.getElementById('racePanel');
+  var codeInput = document.getElementById('codeInput');
+  var joinBtn = document.getElementById('joinBtn');
+  var genBtn = document.getElementById('genBtn');
+  var roomBox = document.getElementById('roomBox');
+  var roomCodeVal = document.getElementById('roomCodeVal');
+  var syncBtn = document.getElementById('syncBtn');
+  var syncNote = document.getElementById('syncNote');
+  var compareBox = document.getElementById('compareBox');
+  var myResult = document.getElementById('myResult');
+  var copyBtn = document.getElementById('copyBtn');
+  var copiedNote = document.getElementById('copiedNote');
+  var friendFound = document.getElementById('friendFound');
+  var friendTime = document.getElementById('friendTime');
+  var vsBtn = document.getElementById('vsBtn');
+  var verdict = document.getElementById('verdict');
+  var hintSolo = document.getElementById('hintSolo');
+  var hintRace = document.getElementById('hintRace');
+
+  var TOTAL = 25;
+  var LIMIT = 25.0;
+  var next = 1;
+  var timeLeft = LIMIT;
+  var timer = null;
+  var playing = false;
+  var bestFound = 0;
+  var bestTimeUsed = null;
+
+  var mode = 'solo';           // 'solo' | 'race'
+  var raceCode = '';           // aktif oda kodu
+  var countdownTimer = null;   // 3-2-1 ve zamanlanmış başlatma sayaçları
+  var countingDown = false;
+  var lastRace = null;         // {code, found, used, won}
+
+  /* ---------- yardımcılar ---------- */
+  function shuffle(arr){
+    for(var i=arr.length-1;i>0;i--){
+      var j = Math.floor(Math.random()*(i+1));
+      var t = arr[i]; arr[i]=arr[j]; arr[j]=t;
+    }
+    return arr;
+  }
+
+  // Koddan tohum üret: aynı kod her telefonda aynı sayıyı verir
+  function seedFromCode(code){
+    var h = 2166136261;
+    for(var i=0;i<code.length;i++){
+      h ^= code.charCodeAt(i);
+      h = (h * 16777619) >>> 0;
+    }
+    return h >>> 0;
+  }
+  function mulberry32(seed){
+    var a = seed >>> 0;
+    return function(){
+      a = (a + 0x6D2B79F5) >>> 0;
+      var t = a;
+      t = Math.imul(t ^ (t >>> 15), t | 1);
+      t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+  function boardForCode(code){
+    var nums = [];
+    for(var i=1;i<=TOTAL;i++) nums.push(i);
+    var rnd = mulberry32(seedFromCode(code));
+    for(var i=nums.length-1;i>0;i--){
+      var j = Math.floor(rnd()*(i+1));
+      var t = nums[i]; nums[i]=nums[j]; nums[j]=t;
+    }
+    return nums;
+  }
+  function randomBoard(){
+    var nums = [];
+    for(var i=1;i<=TOTAL;i++) nums.push(i);
+    return shuffle(nums);
+  }
+  function fmt(x){ return x.toFixed(1).replace('.', ','); }
+
+  /* ---------- tablo ---------- */
+  function renderNums(nums, interactive){
+    grid.innerHTML = '';
+    nums.forEach(function(n){
+      if(interactive){
+        var b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'cell';
+        b.textContent = n;
+        b.dataset.num = n;
+        b.setAttribute('aria-label', 'Sayı ' + n);
+        b.addEventListener('click', function(){ onTap(b, n); });
+        grid.appendChild(b);
+      } else {
+        var d = document.createElement('div');
+        d.className = 'cell preview';
+        d.textContent = n;
+        d.setAttribute('aria-hidden', 'true');
+        grid.appendChild(d);
+      }
+    });
+  }
+  function renderPreview(){
+    if(mode === 'race' && raceCode){
+      renderNums(boardForCode(raceCode), false);
+    } else {
+      renderNums(randomBoard(), false);
+    }
+  }
+
+  function updateHUD(){
+    timeVal.textContent = Math.max(0, timeLeft).toFixed(1);
+    nextVal.textContent = playing ? (next <= TOTAL ? next : '✓') : '—';
+    foundVal.textContent = (next-1) + ' / ' + TOTAL;
+    var pct = Math.max(0, timeLeft / LIMIT * 100);
+    bar.style.width = pct + '%';
+    bar.classList.toggle('low', timeLeft <= 5 && playing);
+    timeBox.classList.toggle('danger', timeLeft <= 5 && playing);
+  }
+
+  function stopTimer(){
+    if(timer){ clearInterval(timer); timer = null; }
+  }
+  function stopCountdown(){
+    if(countdownTimer){ clearInterval(countdownTimer); countdownTimer = null; }
+    countingDown = false;
+  }
+
+  /* ---------- oyun akışı ---------- */
+  function startGame(nums){
+    stopTimer();
+    stopCountdown();
+    next = 1;
+    timeLeft = LIMIT;
+    playing = true;
+    renderNums(nums, true);
+    overlay.hidden = true;
+    syncNote.hidden = true;
+    updateHUD();
+    timer = setInterval(function(){
+      // Sabit adımlı sayaç: her 50ms de 0.05 azalır
+      timeLeft = Math.round((timeLeft - 0.05) * 100) / 100;
+      if(timeLeft <= 0){
+        timeLeft = 0;
+        updateHUD();
+        endGame(false);
+        return;
+      }
+      updateHUD();
+    }, 50);
+  }
+
+  function startSolo(){
+    startGame(randomBoard());
+  }
+
+  function startRaceNow(){
+    // 3-2-1 geri sayımı sonra kodun tablosuyla başla
+    stopTimer();
+    stopCountdown();
+    playing = false;
+    overlay.hidden = false;
+    ovScore.hidden = true;
+    startBtn.hidden = true;
+    ovTitle.classList.add('count');
+    ovText.textContent = 'Tablo geliyor hazır ol';
+    countingDown = true;
+    var step = 3;
+    ovTitle.textContent = step;
+    countdownTimer = setInterval(function(){
+      step--;
+      if(step > 0){
+        ovTitle.textContent = step;
+      } else if(step === 0){
+        ovTitle.textContent = 'BAŞLA';
+      } else {
+        stopCountdown();
+        ovTitle.classList.remove('count');
+        startBtn.hidden = false;
+        startGame(boardForCode(raceCode));
+      }
+    }, 800);
+  }
+
+  function scheduleSyncStart(){
+    // Bir sonraki yarım dakikalık sınırda başlat: :00 veya :30
+    // Aynı ekranda bekleyen herkes saat kaç olursa olsun aynı anda başlar
+    stopTimer();
+    stopCountdown();
+    playing = false;
+    renderPreview();
+    var now = Date.now();
+    var target = Math.ceil((now + 1500) / 30000) * 30000;
+    overlay.hidden = false;
+    ovScore.hidden = true;
+    startBtn.hidden = true;
+    ovTitle.classList.remove('count');
+    ovTitle.textContent = 'Aynı anda başlıyorsunuz';
+    countingDown = true;
+    syncNote.hidden = false;
+    function tick(){
+      var remain = target - Date.now();
+      if(remain <= 0){
+        stopCountdown();
+        startBtn.hidden = false;
+        syncNote.hidden = true;
+        startGame(boardForCode(raceCode));
+        return;
+      }
+      var secs = Math.ceil(remain / 1000);
+      ovText.textContent = 'Herkes bu ekranda beklesin oyun birazdan kendiliğinden başlayacak';
+      ovTitle.textContent = 'Başlamaya ' + secs + ' sn';
+      syncNote.innerHTML = 'Başlangıç saati <b>' + new Date(target).toLocaleTimeString('tr-TR') + '</b> herkes aynı tabloyla aynı anda başlayacak';
+    }
+    tick();
+    countdownTimer = setInterval(tick, 200);
+  }
+
+  function endGame(won){
+    playing = false;
+    stopTimer();
+    var found = next - 1;
+    var used = (LIMIT - timeLeft);
+
+    if(mode === 'solo'){
+      if(won){
+        if(bestTimeUsed === null || used < bestTimeUsed) bestTimeUsed = used;
+      }
+      if(found > bestFound) bestFound = found;
+      if(bestTimeUsed !== null){
+        bestLine.hidden = false;
+        bestVal.textContent = '25 sayıyı ' + bestTimeUsed.toFixed(1) + ' saniyede bitirdin';
+      } else if(bestFound > 0){
+        bestLine.hidden = false;
+        bestVal.textContent = 'bir turda ' + bestFound + ' sayı';
+      }
+    }
+
+    overlay.hidden = false;
+    startBtn.hidden = false;
+    ovTitle.classList.remove('count');
+    if(won){
+      ovTitle.textContent = 'Bitirdin 🎉';
+      ovText.textContent = mode === 'race'
+        ? 'Hepsini buldun sonucunu arkadaşınla karşılaştır bakalım kim hızlı'
+        : '25 sayının hepsini buldun çok hızlısın';
+      ovScore.hidden = false;
+      ovScore.textContent = 'Süren ' + used.toFixed(1) + ' sn  •  Kalan ' + timeLeft.toFixed(1) + ' sn';
+      startBtn.textContent = 'Tekrar Oyna';
+    } else {
+      ovTitle.textContent = 'Süre bitti';
+      ovText.textContent = mode === 'race'
+        ? 'Sonucun aşağıda arkadaşınınkiyle karşılaştırabilirsin'
+        : (found >= 20 ? 'Çok yaklaştın bir daha dene' : 'Bir daha dene daha hızlı olacaksın');
+      ovScore.hidden = false;
+      ovScore.textContent = found + ' / 25 sayı buldun';
+      startBtn.textContent = 'Tekrar Dene';
+    }
+    if(mode === 'race'){
+      ovScore.textContent += '  •  Kod ' + raceCode;
+    }
+    updateHUD();
+    nextVal.textContent = '—';
+
+    if(mode === 'race'){
+      lastRace = { code: raceCode, found: found, used: used, won: won };
+      myResult.textContent = won
+        ? 'Sen: 25 sayının hepsini ' + fmt(used) + ' saniyede buldun (kod ' + raceCode + ')'
+        : 'Sen: 25 saniyede ' + found + ' sayı buldun (kod ' + raceCode + ')';
+      compareBox.hidden = false;
+      copiedNote.hidden = true;
+      verdict.hidden = true;
+    }
+  }
+
+  function onTap(btn, n){
+    if(!playing) return;
+    if(btn.classList.contains('found')) return;
+    if(n === next){
+      btn.classList.add('found');
+      // Sadece seçildiğini anlamak için kısaca yanıp söner, sonra yine aynı görünür
+      btn.classList.remove('blink');
+      void btn.offsetWidth;
+      btn.classList.add('blink');
+      setTimeout(function(){ btn.classList.remove('blink'); }, 650);
+      next++;
+      if(next > TOTAL){
+        updateHUD();
+        endGame(true);
+        return;
+      }
+      updateHUD();
+    } else {
+      btn.classList.remove('wrong');
+      void btn.offsetWidth;
+      btn.classList.add('wrong');
+      if(navigator.vibrate) { try{ navigator.vibrate(30); }catch(e){} }
+    }
+  }
+
+  /* ---------- modlar ---------- */
+  function setMode(m){
+    mode = m;
+    stopTimer();
+    stopCountdown();
+    playing = false;
+    next = 1;
+    timeLeft = LIMIT;
+    modeSoloBtn.classList.toggle('active', m === 'solo');
+    modeRaceBtn.classList.toggle('active', m === 'race');
+    racePanel.hidden = (m !== 'race');
+    hintSolo.hidden = (m !== 'solo');
+    hintRace.hidden = (m !== 'race');
+    if(m === 'solo'){
+      compareBox.hidden = true;
+      bestLine.hidden = (bestTimeUsed === null && bestFound === 0);
+    } else if(lastRace){
+      compareBox.hidden = false;
+    }
+    overlay.hidden = false;
+    startBtn.hidden = false;
+    ovTitle.classList.remove('count');
+    ovScore.hidden = true;
+    syncNote.hidden = true;
+    if(m === 'solo'){
+      ovTitle.textContent = 'Hazır mısın';
+      ovText.textContent = 'Başla ya basınca sayılar karışık dizilir ve süre başlar';
+      startBtn.textContent = '▶ Başla';
+    } else if(raceCode){
+      ovTitle.textContent = 'Oda hazır';
+      ovText.textContent = 'Kod ' + raceCode + ' tablonuz herkesle aynı Aynı Anda Başlat ile hep birlikte başlayın ya da hemen başlayın';
+      startBtn.textContent = '▶ Hemen Başla';
+    } else {
+      ovTitle.textContent = 'Önce oda kodu gir';
+      ovText.textContent = 'Yukarıdan bir kod oluştur ya da arkadaşının kodunu gir aynı tablo ikinizde de çıkar';
+      startBtn.textContent = '▶ Başla';
+    }
+    renderPreview();
+    updateHUD();
+  }
+
+  function setRaceCode(code){
+    raceCode = code;
+    roomBox.hidden = false;
+    roomCodeVal.textContent = code;
+    codeInput.value = code;
+    stopTimer();
+    stopCountdown();
+    playing = false;
+    next = 1;
+    timeLeft = LIMIT;
+    compareBox.hidden = true;
+    lastRace = null;
+    overlay.hidden = false;
+    startBtn.hidden = false;
+    ovTitle.classList.remove('count');
+    ovScore.hidden = true;
+    syncNote.hidden = true;
+    ovTitle.textContent = 'Oda hazır';
+    ovText.textContent = 'Kod ' + code + ' tablonuz herkesle aynı Aynı Anda Başlat ile hep birlikte başlayın ya da hemen başlayın';
+    startBtn.textContent = '▶ Hemen Başla';
+    renderPreview();
+    updateHUD();
+  }
+
+  function cleanCode(raw){
+    return (raw || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 6);
+  }
+
+  /* ---------- olaylar ---------- */
+  modeSoloBtn.addEventListener('click', function(){ setMode('solo'); });
+  modeRaceBtn.addEventListener('click', function(){ setMode('race'); });
+
+  joinBtn.addEventListener('click', function(){
+    var c = cleanCode(codeInput.value);
+    if(c.length < 3){
+      codeInput.focus();
+      codeInput.value = c;
+      return;
+    }
+    setRaceCode(c);
+  });
+  codeInput.addEventListener('input', function(){
+    codeInput.value = cleanCode(codeInput.value);
+  });
+  codeInput.addEventListener('keydown', function(e){
+    if(e.key === 'Enter'){ e.preventDefault(); joinBtn.click(); }
+  });
+  genBtn.addEventListener('click', function(){
+    var letters = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+    var c = '';
+    for(var i=0;i<4;i++) c += letters.charAt(Math.floor(Math.random()*letters.length));
+    setRaceCode(c);
+  });
+  syncBtn.addEventListener('click', function(){
+    if(!raceCode) return;
+    scheduleSyncStart();
+    overlay.scrollIntoView({ behavior:'smooth', block:'center' });
+  });
+
+  startBtn.addEventListener('click', function(){
+    if(countingDown) return;
+    if(mode === 'solo'){ startSolo(); return; }
+    if(!raceCode){ codeInput.focus(); racePanel.scrollIntoView({ behavior:'smooth', block:'center' }); return; }
+    startRaceNow();
+  });
+  restartBtn.addEventListener('click', function(){
+    if(mode === 'solo'){ startSolo(); return; }
+    if(!raceCode){ codeInput.focus(); racePanel.scrollIntoView({ behavior:'smooth', block:'center' }); return; }
+    startRaceNow();
+  });
+
+  copyBtn.addEventListener('click', function(){
+    if(!lastRace) return;
+    var text = lastRace.won
+      ? 'Schulte yarışım (kod ' + lastRace.code + '): 25 sayının hepsini ' + fmt(lastRace.used) + ' saniyede buldum sen kaç yaptın'
+      : 'Schulte yarışım (kod ' + lastRace.code + '): 25 saniyede ' + lastRace.found + ' sayı buldum sen kaç yaptın';
+    function done(){ copiedNote.hidden = false; }
+    if(navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(text).then(done, function(){ fallback(); });
+    } else { fallback(); }
+    function fallback(){
+      var ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try{ document.execCommand('copy'); done(); }catch(e){}
+      document.body.removeChild(ta);
+    }
+  });
+
+  vsBtn.addEventListener('click', function(){
+    if(!lastRace) return;
+    var ff = parseInt(friendFound.value, 10);
+    var ft = parseFloat(String(friendTime.value).replace(',', '.'));
+    if(isNaN(ff) || ff < 0 || ff > 25){
+      verdict.hidden = false;
+      verdict.textContent = 'Arkadaşının bulduğu sayıyı yaz (0 ile 25 arası)';
+      return;
+    }
+    if(ff >= 25 && isNaN(ft)){
+      verdict.hidden = false;
+      verdict.textContent = 'Arkadaşın hepsini bulmuş süresini de yazman lazım';
+      return;
+    }
+    var mine = lastRace;
+    var msg;
+    if(mine.found !== ff){
+      msg = mine.found > ff
+        ? '🏆 Sen kazandın ' + mine.found + ' sayıya ' + ff + ' sayı'
+        : 'Arkadaşın kazandı ' + ff + ' sayıya ' + mine.found + ' sayı bir dahaki sefere';
+    } else if(mine.found >= 25){
+      if(Math.abs(mine.used - ft) < 0.05) msg = 'Berabere ikiniz de ' + fmt(mine.used) + ' saniyede bitirdiniz inanılmaz';
+      else if(mine.used < ft) msg = '🏆 Sen kazandın ikiniz de bitirdiniz ama sen ' + fmt(mine.used) + ' sn o ' + fmt(ft) + ' sn';
+      else msg = 'Arkadaşın kazandı ikiniz de bitirdiniz ama o ' + fmt(ft) + ' sn sen ' + fmt(mine.used) + ' sn';
+    } else {
+      msg = 'Berabere ikiniz de ' + mine.found + ' sayı buldunuz';
+    }
+    verdict.hidden = false;
+    verdict.textContent = msg;
+  });
+
+  // ilk görünüm: karışık önizleme tablosu, oyun başlamadan tıklanmaz
+  renderPreview();
+  updateHUD();
+})();
+</script>
+</body>
+</html>
