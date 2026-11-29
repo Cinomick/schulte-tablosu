@@ -77,6 +77,19 @@
   }
   .modes button.active{background:var(--accent); color:#fff; box-shadow:0 4px 0 rgba(0,0,0,.12)}
 
+  /* İsim girme */
+  .name-box{
+    background:var(--card); border:1px solid var(--line); border-radius:16px;
+    padding:12px 14px; margin:0 0 12px;
+  }
+  .name-box label{display:block; font-weight:900; font-size:15px; margin-bottom:8px}
+  .name-box input{
+    width:100%; border:2px solid var(--line); background:var(--card2); color:var(--text);
+    border-radius:12px; padding:11px 12px; font-size:17px; font-weight:800; outline:none;
+  }
+  .name-box input:focus{border-color:var(--accent)}
+  .name-box .name-hint{display:block; margin-top:7px; font-size:12.5px; color:var(--muted); font-weight:700; line-height:1.4}
+
   /* Yarış paneli */
   .race{
     background:var(--card); border:1px solid var(--line); border-radius:20px;
@@ -120,7 +133,7 @@
     text-align:center;
   }
   .player-card.me{border-color:var(--accent)}
-  .player-card .pname{display:block; font-weight:900; font-size:15px}
+  .player-card .pname{display:block; font-weight:900; font-size:15px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
   .player-card .pstat{display:block; color:var(--muted); font-weight:800; font-size:13px; margin-top:2px; line-height:1.35}
   .player-card.done{border-color:var(--good)}
   .room-status{text-align:center; font-weight:800; font-size:14px; color:var(--muted); margin:0 0 4px; line-height:1.45}
@@ -143,7 +156,7 @@
   }
   .live-progress[hidden]{display:none}
   .lp-row{display:flex; align-items:center; gap:10px; margin:4px 0}
-  .lp-row .lp-name{width:86px; flex:none; font-weight:900; font-size:14px}
+  .lp-row .lp-name{width:96px; flex:none; font-weight:900; font-size:14px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
   .lp-row .lp-track{flex:1; background:var(--bar-bg); height:12px; border-radius:999px; overflow:hidden}
   .lp-row .lp-fill{height:100%; width:0%; background:var(--accent); border-radius:999px; transition:width .2s}
   .lp-row.opp .lp-fill{background:var(--good)}
@@ -250,9 +263,15 @@
     <button type="button" id="modeRace">🏁 Canlı Yarış</button>
   </div>
 
+  <div class="name-box">
+    <label for="playerNameInput">İsmin</label>
+    <input id="playerNameInput" type="text" maxlength="20" placeholder="İsmini yaz" autocomplete="name" autocapitalize="words" spellcheck="false" />
+    <span class="name-hint">Boş bırakırsan Oyuncu 1 / Oyuncu 2 yazacak yarışta arkadaşın da kendi ismini kendi telefonundan yazar</span>
+  </div>
+
   <section class="race" id="racePanel" hidden>
     <h2>Arkadaşınla canlı yarış</h2>
-    <p>İkiniz de bu sayfayı açıp aynı oda kodunu girin ilk giren 1. Oyuncu ikinci giren 2. Oyuncu olur biriniz Başlat a basınca ikiniz de aynı anda aynı karışık tabloyla başlarsınız ilerlemeniz birbirinize canlı görünür biri bitirince diğeri otomatik görür</p>
+    <p>İkiniz de bu sayfayı açıp yukarıya isminizi yazın ve aynı oda kodunu girin ilk giren Oyuncu 1 ikinci giren Oyuncu 2 olur ama isminizi yazarsanız her yerde isminiz görünür biriniz Başlat a basınca ikiniz de aynı anda aynı karışık tabloyla başlarsınız ilerlemeniz birbirinize canlı görünür biri bitirince diğeri otomatik görür</p>
     <p class="fb-status" id="fbStatus"><span class="dot"></span><span id="fbStatusText">Canlı bağlantı kuruluyor</span></p>
     <div class="code-row">
       <input id="codeInput" type="text" maxlength="6" placeholder="ODA KODU" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="Oda kodu" />
@@ -267,11 +286,11 @@
       <p class="you-are">Sen <span id="youAreVal">—</span></p>
       <div class="players">
         <div class="player-card" id="p1Card">
-          <span class="pname">1. Oyuncu</span>
+          <span class="pname" id="p1Name">Oyuncu 1</span>
           <span class="pstat" id="p1Stat">Bekleniyor</span>
         </div>
         <div class="player-card" id="p2Card">
-          <span class="pname">2. Oyuncu</span>
+          <span class="pname" id="p2Name">Oyuncu 2</span>
           <span class="pstat" id="p2Stat">Bekleniyor</span>
         </div>
       </div>
@@ -286,12 +305,12 @@
 
   <div class="live-progress" id="liveProgress" hidden aria-label="Canlı ilerleme">
     <div class="lp-row me">
-      <span class="lp-name">Sen</span>
+      <span class="lp-name" id="myLpName">Oyuncu 1</span>
       <span class="lp-track"><span class="lp-fill" id="myFill" style="display:block"></span></span>
       <span class="lp-count" id="myCount">0 / 25</span>
     </div>
     <div class="lp-row opp">
-      <span class="lp-name">Arkadaşın</span>
+      <span class="lp-name" id="oppLpName">Oyuncu 2</span>
       <span class="lp-track"><span class="lp-fill" id="oppFill" style="display:block"></span></span>
       <span class="lp-count" id="oppCount">0 / 25</span>
     </div>
@@ -389,6 +408,11 @@
   var verdict = document.getElementById('verdict');
   var hintSolo = document.getElementById('hintSolo');
   var hintRace = document.getElementById('hintRace');
+  var playerNameInput = document.getElementById('playerNameInput');
+  var p1NameEl = document.getElementById('p1Name');
+  var p2NameEl = document.getElementById('p2Name');
+  var myLpName = document.getElementById('myLpName');
+  var oppLpName = document.getElementById('oppLpName');
 
   var TOTAL = 25;
   var LIMIT = 25.0;
@@ -481,6 +505,58 @@
     return out.filter(function(x){ return typeof x === 'number'; });
   }
   function fmt(x){ return Number(x).toFixed(1).replace('.', ','); }
+  function enteredName(){
+    return (playerNameInput.value || '').trim().replace(/\s+/g, ' ').slice(0, 20);
+  }
+  function fallbackForSlot(slot){ return slot === 'p2' ? 'Oyuncu 2' : 'Oyuncu 1'; }
+  function myDisplayName(){
+    var n = enteredName();
+    if(n) return n;
+    if(mode === 'race' && mySlot) return fallbackForSlot(mySlot);
+    return 'Oyuncu 1';
+  }
+  function displayNameFor(slot, p){
+    if(p && p.name && String(p.name).trim()) return String(p.name).trim().replace(/\s+/g, ' ').slice(0, 20);
+    if(slot && slot === mySlot){
+      var en = enteredName();
+      if(en) return en;
+    }
+    return fallbackForSlot(slot);
+  }
+  function oppDisplayName(){
+    if(!opponentSlot) return 'Oyuncu 2';
+    var players = (roomData && roomData.players) || {};
+    return displayNameFor(opponentSlot, players[opponentSlot]);
+  }
+  function refreshNameUI(){
+    if(myLpName) myLpName.textContent = myDisplayName();
+    if(oppLpName) oppLpName.textContent = oppDisplayName();
+    if(mySlot) youAreVal.textContent = myDisplayName();
+    if(roomData){
+      var players = roomData.players || {};
+      if(p1NameEl) p1NameEl.textContent = displayNameFor('p1', players.p1);
+      if(p2NameEl) p2NameEl.textContent = displayNameFor('p2', players.p2);
+    } else {
+      // Odada değilken kartlarda kendi ismini kendi slot ihtimaline göre değil varsayılanları göster
+      // Yarışa girince sunucudaki isimler burayı güncelleyecek
+      if(p1NameEl && !mySlot) p1NameEl.textContent = 'Oyuncu 1';
+      if(p2NameEl && !mySlot) p2NameEl.textContent = 'Oyuncu 2';
+      if(mySlot === 'p1' && p1NameEl) p1NameEl.textContent = myDisplayName();
+      if(mySlot === 'p2' && p2NameEl) p2NameEl.textContent = myDisplayName();
+    }
+    // Tek kişilikte hazır ekranı ismi göstersin
+    if(mode === 'solo' && !playing && !overlay.hidden){
+      var n = enteredName();
+      if(ovTitle.textContent.indexOf('Hazır mısın') === 0){
+        ovTitle.textContent = n ? ('Hazır mısın ' + n) : 'Hazır mısın';
+      }
+    }
+  }
+  function syncMyNameToRoom(){
+    if(mode === 'race' && roomRef && mySlot){
+      try{ roomRef.child('players/' + mySlot + '/name').set(enteredName()); }catch(e){}
+    }
+  }
   function cleanCode(raw){
     return (raw || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 6);
   }
@@ -615,20 +691,20 @@
     startBtn.hidden = false;
     ovTitle.classList.remove('count');
     if(won){
-      ovTitle.textContent = 'Bitirdin 🎉';
+      ovTitle.textContent = mode === 'race' ? ('Bitirdin 🎉 ' + myDisplayName()) : ('Bitirdin 🎉 ' + myDisplayName());
       ovText.textContent = mode === 'race'
-        ? 'Sonucun arkadaşına gitti bakalım o kaç yapacak'
-        : '25 sayının hepsini buldun çok hızlısın';
+        ? ('Sonucun ' + oppDisplayName() + ' adlı oyuncuya gitti bakalım o kaç yapacak')
+        : (myDisplayName() + ' 25 sayının hepsini buldun çok hızlısın');
       ovScore.hidden = false;
-      ovScore.textContent = 'Süren ' + used.toFixed(1) + ' sn  •  Kalan ' + Math.max(0, timeLeft).toFixed(1) + ' sn';
+      ovScore.textContent = myDisplayName() + '  •  Süren ' + used.toFixed(1) + ' sn  •  Kalan ' + Math.max(0, timeLeft).toFixed(1) + ' sn';
       startBtn.textContent = mode === 'race' ? '↻ Tekrar Yarış' : 'Tekrar Oyna';
     } else {
       ovTitle.textContent = 'Süre bitti';
       ovText.textContent = mode === 'race'
-        ? 'Sonucun arkadaşına gitti onun sonucu aşağıya otomatik gelecek'
-        : (found >= 20 ? 'Çok yaklaştın bir daha dene' : 'Bir daha dene daha hızlı olacaksın');
+        ? ('Sonucun ' + oppDisplayName() + ' adlı oyuncuya gitti onun sonucu aşağıya otomatik gelecek')
+        : (myDisplayName() + (found >= 20 ? ' çok yaklaştın bir daha dene' : ' bir daha dene daha hızlı olacaksın'));
       ovScore.hidden = false;
-      ovScore.textContent = found + ' / 25 sayı buldun';
+      ovScore.textContent = myDisplayName() + '  •  ' + found + ' / 25 sayı buldun';
       startBtn.textContent = mode === 'race' ? '↻ Tekrar Yarış' : 'Tekrar Dene';
     }
     if(mode === 'race'){
@@ -670,7 +746,7 @@
 
   /* ---------- canlı oda ---------- */
   function freshPlayer(){
-    return { found: 0, done: false, won: false, used: null, joinedAt: firebase.database.ServerValue.TIMESTAMP };
+    return { name: enteredName(), found: 0, done: false, won: false, used: null, joinedAt: firebase.database.ServerValue.TIMESTAMP };
   }
 
   function detachRoom(silent){
@@ -723,7 +799,8 @@
       mySlot = slot;
       opponentSlot = (slot === 'p1') ? 'p2' : 'p1';
       roomRef = ref;
-      youAreVal.textContent = (slot === 'p1') ? '1. Oyuncusun' : '2. Oyuncusun';
+      youAreVal.textContent = myDisplayName();
+      refreshNameUI();
       var chain;
       if(!val){
         chain = ref.set({
@@ -778,11 +855,14 @@
 
     p1Stat.textContent = playerText(p1);
     p2Stat.textContent = playerText(p2);
+    if(p1NameEl) p1NameEl.textContent = displayNameFor('p1', p1);
+    if(p2NameEl) p2NameEl.textContent = displayNameFor('p2', p2);
     p1Card.classList.toggle('me', mySlot === 'p1');
     p2Card.classList.toggle('me', mySlot === 'p2');
     p1Card.classList.toggle('done', !!(p1 && p1.done));
     p2Card.classList.toggle('done', !!(p2 && p2.done));
-    if(mySlot) youAreVal.textContent = (mySlot === 'p1') ? '1. Oyuncusun' : '2. Oyuncusun';
+    if(mySlot) youAreVal.textContent = myDisplayName();
+    refreshNameUI();
 
     var bothIn = !!(p1 && p2);
     if(data.status === 'playing'){
@@ -800,6 +880,8 @@
     // Canlı ilerleme çubukları
     if(mode === 'race' && mySlot){
       liveProgress.hidden = false;
+      if(myLpName) myLpName.textContent = myDisplayName();
+      if(oppLpName) oppLpName.textContent = displayNameFor(opponentSlot, opp);
       var mf = playing ? (next - 1) : ((me && me.found) || 0);
       var of = (opp && opp.found) || 0;
       myFill.style.width = (mf / TOTAL * 100) + '%';
@@ -812,14 +894,14 @@
     if(opp && opp.done && data.startAt){
       if((opp.found || 0) >= TOTAL && opp.used != null){
         liveNotice.hidden = false;
-        liveNotice.textContent = 'Arkadaşın ' + fmt(opp.used) + ' saniyede bitirdi 🎉';
+        liveNotice.textContent = displayNameFor(opponentSlot, opp) + ' ' + fmt(opp.used) + ' saniyede bitirdi 🎉';
         if(notifiedOppFinishFor !== data.startAt){
           notifiedOppFinishFor = data.startAt;
           if(navigator.vibrate){ try{ navigator.vibrate([60, 40, 60]); }catch(e){} }
         }
       } else if(!playing || myDoneThisRound){
         liveNotice.hidden = false;
-        liveNotice.textContent = 'Arkadaşının süresi doldu ' + (opp.found || 0) + ' sayı buldu';
+        liveNotice.textContent = displayNameFor(opponentSlot, opp) + ' adlı oyuncunun süresi doldu ' + (opp.found || 0) + ' sayı buldu';
       }
     }
 
@@ -871,6 +953,7 @@
   }
 
   function requestStart(){
+    syncMyNameToRoom();
     if(!roomRef || !mySlot){
       codeInput.focus();
       racePanel.scrollIntoView({ behavior: 'smooth', block: 'center' });
@@ -910,8 +993,10 @@
     var opp = players[opponentSlot];
     if(!me || !me.done) return;
     liveResult.hidden = false;
-    myResult.textContent = resultText('Sen:', me);
-    oppResult.textContent = resultText('Arkadaşın:', opp);
+    var myName = displayNameFor(mySlot, me);
+    var oppName = displayNameFor(opponentSlot, opp);
+    myResult.textContent = resultText(myName + ':', me);
+    oppResult.textContent = resultText(oppName + ':', opp);
     if(opp && opp.done){
       // İkimiz de bitirdik, sunucu durumunu finished yap (bir kez yazmak yeterli)
       if(roomData.status !== 'finished' && roomRef){
@@ -921,24 +1006,24 @@
       var mf = me.found || 0, of = opp.found || 0;
       if(mf !== of){
         msg = mf > of
-          ? '🏆 Sen kazandın ' + mf + ' sayıya ' + of + ' sayı'
-          : 'Arkadaşın kazandı ' + of + ' sayıya ' + mf + ' sayı bir dahaki sefere';
+          ? '🏆 ' + myName + ' kazandı ' + mf + ' sayıya ' + of + ' sayı'
+          : oppName + ' kazandı ' + of + ' sayıya ' + mf + ' sayı bir dahaki sefere';
       } else if(mf >= TOTAL){
         if(me.used == null || opp.used == null || Math.abs(me.used - opp.used) < 0.05){
-          msg = 'Berabere ikiniz de aynı hızda bitirdiniz inanılmaz';
+          msg = 'Berabere ' + myName + ' ve ' + oppName + ' aynı hızda bitirdiniz inanılmaz';
         } else if(me.used < opp.used){
-          msg = '🏆 Sen kazandın ikiniz de bitirdiniz ama sen ' + fmt(me.used) + ' sn o ' + fmt(opp.used) + ' sn';
+          msg = '🏆 ' + myName + ' kazandı ikiniz de bitirdiniz ama ' + myName + ' ' + fmt(me.used) + ' sn ' + oppName + ' ' + fmt(opp.used) + ' sn';
         } else {
-          msg = 'Arkadaşın kazandı ikiniz de bitirdiniz ama o ' + fmt(opp.used) + ' sn sen ' + fmt(me.used) + ' sn';
+          msg = oppName + ' kazandı ikiniz de bitirdiniz ama ' + oppName + ' ' + fmt(opp.used) + ' sn ' + myName + ' ' + fmt(me.used) + ' sn';
         }
       } else {
-        msg = 'Berabere ikiniz de ' + mf + ' sayı buldunuz';
+        msg = 'Berabere ' + myName + ' ve ' + oppName + ' ikiniz de ' + mf + ' sayı buldunuz';
       }
       verdict.hidden = false;
       verdict.textContent = msg;
     } else {
       verdict.hidden = false;
-      verdict.textContent = 'Arkadaşının bitirmesi bekleniyor bitirince sonuç buraya otomatik gelecek';
+      verdict.textContent = oppName + ' adlı oyuncunun bitirmesi bekleniyor bitirince sonuç buraya otomatik gelecek';
     }
   }
 
@@ -960,8 +1045,11 @@
     ovScore.hidden = true;
     syncNote.hidden = true;
     ovTitle.textContent = 'Önce oda kodu gir';
-    ovText.textContent = 'Yukarıdan bir kod oluştur ya da arkadaşının kodunu gir ilk giren 1. Oyuncu ikinci giren 2. Oyuncu olur';
+    ovText.textContent = 'Yukarıdan bir kod oluştur ya da arkadaşının kodunu gir ilk giren Oyuncu 1 ikinci giren Oyuncu 2 olur isminizi yazdıysanız isminiz görünür';
     startBtn.textContent = '▶ Başla';
+    if(p1NameEl) p1NameEl.textContent = 'Oyuncu 1';
+    if(p2NameEl) p2NameEl.textContent = 'Oyuncu 2';
+    refreshNameUI();
     renderPreview();
     updateHUD();
   }
@@ -998,7 +1086,8 @@
     ovScore.hidden = true;
     if(syncNote) syncNote.hidden = true;
     if(m === 'solo'){
-      ovTitle.textContent = 'Hazır mısın';
+      var sn = enteredName();
+      ovTitle.textContent = sn ? ('Hazır mısın ' + sn) : 'Hazır mısın';
       ovText.textContent = 'Başla ya basınca sayılar karışık dizilir ve süre başlar';
       startBtn.textContent = '▶ Başla';
     } else if(roomRef && mySlot){
@@ -1007,9 +1096,10 @@
       startBtn.textContent = '▶ Başlat';
     } else {
       ovTitle.textContent = 'Önce oda kodu gir';
-      ovText.textContent = 'Yukarıdan bir kod oluştur ya da arkadaşının kodunu gir ilk giren 1. Oyuncu ikinci giren 2. Oyuncu olur';
+      ovText.textContent = 'Yukarıdan bir kod oluştur ya da arkadaşının kodunu gir ilk giren Oyuncu 1 ikinci giren Oyuncu 2 olur isminizi yazdıysanız isminiz görünür';
       startBtn.textContent = '▶ Başla';
     }
+    refreshNameUI();
     renderPreview();
     updateHUD();
   }
@@ -1021,6 +1111,21 @@
   /* ---------- olaylar ---------- */
   modeSoloBtn.addEventListener('click', function(){ setMode('solo'); });
   modeRaceBtn.addEventListener('click', function(){ setMode('race'); });
+
+  playerNameInput.addEventListener('input', function(){
+    // 20 karakter sınırı HTML de var ama yapıştırılan metin için de kırp
+    if(playerNameInput.value.length > 20) playerNameInput.value = playerNameInput.value.slice(0, 20);
+    refreshNameUI();
+    syncMyNameToRoom();
+    // Yarış sonucu zaten ekrandaysa isimleri orada da tazele
+    if(mode === 'race' && roomData && mySlot){
+      var meNow = (roomData.players || {})[mySlot];
+      if(meNow && meNow.done) showLiveResult();
+    }
+  });
+  playerNameInput.addEventListener('keydown', function(e){
+    if(e.key === 'Enter'){ e.preventDefault(); playerNameInput.blur(); }
+  });
 
   joinBtn.addEventListener('click', function(){
     var c = cleanCode(codeInput.value);
@@ -1070,6 +1175,7 @@
   });
 
   // ilk görünüm: karışık önizleme tablosu, oyun başlamadan tıklanmaz
+  refreshNameUI();
   renderPreview();
   updateHUD();
 })();
